@@ -1,8 +1,21 @@
+from typing import NewType
+
 name: str = "YOBO"
+age: int = 29
 
-age: int = "13"
+RGB = NewType("RGB", tuple[int, int, int])
 
-def create_user(name: str, age: int) -> dict:
-    return {"name": name, "age": age}
+fav_color: RGB = (255, 0, 0)
 
-create_user(name, age)
+type User = dict[str, str | int | None | RGB]
+
+def create_user(name: str, age: int | None) -> User:
+    email = f"{name.lower()}@example.com"
+    return {
+        "name": name,
+        "age": age,
+        "email": email,
+        "fav_color": fav_color
+    }
+
+print(create_user(name, age))
