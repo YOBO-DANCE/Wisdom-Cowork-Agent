@@ -14,16 +14,25 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import os
-import pathlib
+from pathlib import Path
 
 
-class FileManager:
-    # open_folder - opens a folder by the given folder name
-    def __init__(self, folder_name):
-        self.target_folder = folder_name
+# class FileManager:
+#     # open_folder - opens a folder by the given folder name
+#     def __init__(self, folder_name):
+#         self.target_folder = folder_name
 
-    def open_folder(self):
-        pass
-        # general pathlib settings
+#     def open_folder(self):
+#         pass
+#         # general pathlib settings
 
-        # make a list of 
+
+#         # make a list of 
+
+home = Path.home()
+
+print(home)
+
+folders = [item.name for item in home.iterdir() if item.is_dir()]
+
+print(folders)
