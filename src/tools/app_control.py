@@ -125,33 +125,28 @@ class OpenApps:
             return False
 
     def windows_open_app(self):
+        # Edited with AI assistance 
         try:
-            try:
-                tier_1_success = self.first_pass()
+            if self.first_pass():
+                return True, f"Opened {self.target_app}"
 
-                if tier_1_success:
-                    return
+            if self.second_pass():
+                return True, f"Opened {self.target_app}"
 
-                tier_2_success = self.second_pass()
+            if self.third_pass():
+                return True, f"Opened {self.target_app}"
 
-                if tier_2_success:
-                    return
+            if self.final_pass():
+                return True, f"Opened {self.target_app}"
 
-                tier_3_success = self.third_pass()
-
-                if tier_3_success:
-                    return
-
-                tier_4_success = self.final_pass()
-
-                if tier_4_success:
-                    return
-
-            finally:
-                pass
+            msg = f"No app named {self.target_app} is found!"
+            print(msg)
+            return False, msg
 
         except Exception as e:
-            print(f"No app named {self.target_app} is found!\nError: {e}\n")
+            msg = f"No app named {self.target_app} is found!\nError: {e}\n"
+            print(msg)
+            return False, msg
     # Windows Block Ends
 
     # Linux Block Starts
@@ -360,7 +355,88 @@ class OpenApps:
         except Exception as e:
             print(f"Some Error occured: {e}")
 
+
+def extract_app_name(spoken_text: str) -> str:
+    FILLER_WORDS = [
+        # Leading / wake / polite phrases
+        "hey",
+        "hi",
+        "okay",
+        "ok",
+        "please",
+        "can you",
+        "could you",
+        "would you",
+        "will you",
+        "just",
+        "go ahead and",
+        "help me",
+        "i want to",
+        "i need to",
+        # Action verbs (open / close)
+        "open",
+        "open up",
+        "launch",
+        "start",
+        "start up",
+        "run",
+        "load",
+        "fire up",
+        "boot up",
+        "bring up",
+        "switch to",
+        "pull up",
+        "close",
+        "quit",
+        "exit",
+        "kill",
+        "stop",
+        "shut down",
+        # Articles & possessives
+        "the",
+        "a",
+        "an",
+        "my",
+        "this",
+        "that",
+        # Trailing filler / generic noun tails
+        "now",
+        "right now",
+        "for me",
+        "thanks",
+        "thank you",
+        "buddy",
+        "bro",
+        "app",
+        "application",
+        "program",
+        "software",
+        "window",
+    ]
+
+    cleaned = " ".join(spoken_text.lower().split()).strip(".,!?")
+    fillers_by_length = sorted(FILLER_WORDS, key=len, reverse=True)  # match multi-word phrases before single words
+
+    changed = True
+    while changed and cleaned:  # repeat until no leading or trailing filler phrase matches
+        changed = False
+        for phrase in fillers_by_length:
+            if cleaned.startswith(phrase + " "):
+                cleaned = cleaned[len(phrase) + 1 :].strip()  # remove leading filler word/phrase and extra space
+                changed = True
+                break
+            if cleaned.endswith(" " + phrase):
+                cleaned = cleaned[: -(len(phrase) + 1)].strip()  # remove trailing filler word/phrase and extra space
+                changed = True
+                break
+
+    print(cleaned)
+    return cleaned  # return cleaned app name instead of only printing it
+
 if __name__ == "__main__":
-    app_name = input("Enter the name of the app you want to open: ")
-    opener = OpenApps(app_name)
-    opener.open_app()
+    # app_name = input("Enter the name of the app you want to open: ")
+    # opener = OpenApps(app_name)
+    # opener.open_app()
+
+    app_name = "open spotify and thanks buddy."
+    extract_app_name(app_name)
