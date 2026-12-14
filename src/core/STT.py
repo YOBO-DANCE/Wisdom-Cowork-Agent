@@ -58,6 +58,7 @@ class PushToTalkSTT:
         self.hotkey = hotkey
         self.model_size = model_size
 
+    # This one works like those auto-stop taps at the malls
     def listen_hold_to_talk(self):
         # Records audio while holding key down
         print(f"\nReady. Hold down [{self.hotkey}] and speak...")
@@ -86,6 +87,14 @@ class PushToTalkSTT:
                     print(f"error reading stream: {e}")
                     break
 
+            for _ in range(3):
+                try:
+                    chunk_data = stream.read(BUFFER_SIZE, exception_on_overflow=False)
+                    audio_chunks.append(chunk_data)
+
+                except Exception:
+                    break
+
             print("Key released, transcribing...")
         finally:
             stream.stop_stream()
@@ -93,6 +102,7 @@ class PushToTalkSTT:
 
         return self._transcribe_frames(audio_chunks)
 
+    # This is a normal tap
     def listen_toggle_to_talk(self):
         print(f"\nPress [{self.hotkey}] once to start, once to stop.")
 
@@ -134,7 +144,7 @@ class PushToTalkSTT:
 
         return self._transcribe_frames(audio_chunks)
 
-    def _transcribe_frames(self, frames):
+    def _transcribe_frames(self, frames, initial_prompt="Discord, Spotify, Chrome, Visual Studio Code, Notepad, Calculator, Steam, Terminal"):
         if len(frames) == 0:
             return ""
 
@@ -151,7 +161,8 @@ class PushToTalkSTT:
             audio_arr,
             beam_size=5,
             language="en",
-            vad_filter=True
+            initial_prompt=initial_prompt,
+            vad_filter=False
         )
 
         # combine segments into single string

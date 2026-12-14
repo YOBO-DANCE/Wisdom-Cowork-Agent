@@ -65,7 +65,7 @@ class OpenApps:
         target_lower = self.target_app.lower().strip()
 
         try:
-            open(target_lower, match_closest=True, throw_error=True)
+            open(target_lower, match_closest=False, throw_error=True)
             return True
 
         except Exception as e:

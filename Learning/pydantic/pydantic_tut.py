@@ -1,20 +1,27 @@
-from re import Field
 from datetime import datetime
-from dataclasses import dataclass
-from pydantic import BaseModel, ValidationError, Field
+# from dataclasses import dataclass
+from pydantic import BaseModel, ValidationError
 
-email_pattern = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$"
-
-@dataclass
 class User(BaseModel):
+    uidn: int | None = None
     username: str
     password: str
     pin: int
-    email: str = Field(pattern=email_pattern)
+    email: str | None = None
     bio: str = ""
     is_active: bool = True
+    full_name: str | None = None
 
 
-user1 = User(username="Manhattan", password="234252", pin=56732, email="TH@gmail.com")
+user1 = User(
+    uidn=89346983764,
+    username="Manhattan",
+    password="234252",
+    pin=56732,
+    email="TH@gmail.com",
+    bio="Hello",
+    is_active=True,
+    full_name="TH"
+    )
 
-print(user1)
+print(user1.model_dump_json(indent=4))
