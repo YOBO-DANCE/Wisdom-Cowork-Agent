@@ -22,6 +22,7 @@ import re
 import difflib
 from pathlib import Path
 from configparser import ConfigParser
+from src.core.TTS import Wisdom_cowork_TTS
 
 
 # Had to keep them here else my posix fellows will have trouble
@@ -29,7 +30,7 @@ if platform.system() == "Windows": # I remember people on unix based operating s
     import win32com.client
     from AppOpener import open # Why don't more people make such modules :[
 
-
+tts = Wisdom_cowork_TTS()
 class OpenApps:
     def __init__(self, target_app):
         # Don't really know OOPS hehe
@@ -354,6 +355,7 @@ class OpenApps:
 
         except Exception as e:
             print(f"Some Error occured: {e}")
+            tts.speak("Error occured check the logs.")
 
 
 def extract_app_name(spoken_text: str) -> str:
@@ -373,7 +375,7 @@ def extract_app_name(spoken_text: str) -> str:
         "help me",
         "i want to",
         "i need to",
-        # Action verbs (open / close)
+        # Action verbs (open / close / find)
         "open",
         "open up",
         "launch",
@@ -386,6 +388,9 @@ def extract_app_name(spoken_text: str) -> str:
         "bring up",
         "switch to",
         "pull up",
+        "find",  # added "find" so single-clause phrases like "find youtube" strip cleanly
+        "look for",  # added "look for" as a common spoken search prefix
+        "search for",  # added "search for" as a common spoken search prefix
         "close",
         "quit",
         "exit",
@@ -407,6 +412,8 @@ def extract_app_name(spoken_text: str) -> str:
         "thank you",
         "buddy",
         "bro",
+        "and",
+        "so",
         "app",
         "application",
         "program",
@@ -415,28 +422,28 @@ def extract_app_name(spoken_text: str) -> str:
     ]
 
     cleaned = " ".join(spoken_text.lower().split()).strip(".,!?")
-    fillers_by_length = sorted(FILLER_WORDS, key=len, reverse=True)  # match multi-word phrases before single words
+    fillers_by_length = sorted(set(FILLER_WORDS), key=len, reverse=True)
 
     changed = True
-    while changed and cleaned:  # repeat until no leading or trailing filler phrase matches
+    while changed and cleaned:
         changed = False
         for phrase in fillers_by_length:
             if cleaned.startswith(phrase + " "):
-                cleaned = cleaned[len(phrase) + 1 :].strip()  # remove leading filler word/phrase and extra space
+                cleaned = cleaned[len(phrase) + 1 :].strip()
                 changed = True
                 break
             if cleaned.endswith(" " + phrase):
-                cleaned = cleaned[: -(len(phrase) + 1)].strip()  # remove trailing filler word/phrase and extra space
+                cleaned = cleaned[: -(len(phrase) + 1)].strip()
                 changed = True
                 break
 
     print(cleaned)
-    return cleaned  # return cleaned app name instead of only printing it
+    return cleaned
 
 if __name__ == "__main__":
     # app_name = input("Enter the name of the app you want to open: ")
     # opener = OpenApps(app_name)
     # opener.open_app()
 
-    app_name = "open spotify and thanks buddy."
+    app_name = "open spotify and thanks buddy!"
     extract_app_name(app_name)

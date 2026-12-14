@@ -13,9 +13,9 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
-from core.STT import PushToTalkSTT
-from core.TTS import Wisdom_cowork_TTS
-from tools.app_control import OpenApps
+from src.core.STT import PushToTalkSTT
+from src.core.TTS import Wisdom_cowork_TTS
+from src.tools.app_control import OpenApps, extract_app_name
 
 tts = Wisdom_cowork_TTS()
 speak = PushToTalkSTT(hotkey="alt")
@@ -31,7 +31,8 @@ while True:
         break
 
     if "open" in result_text.lower():
-        app_opener = OpenApps.open_app()
+        cleaned_result_text = extract_app_name(result_text)
+        app_opener = OpenApps(cleaned_result_text)
 
-        tts.speak(f"I am opening '{}'")
-        app_opener
+        tts.speak(f"I am opening {cleaned_result_text}")
+        app_opener.open_app()
