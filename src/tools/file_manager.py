@@ -16,23 +16,5 @@
 import os
 from pathlib import Path
 
-
-# class FileManager:
-#     # open_folder - opens a folder by the given folder name
-#     def __init__(self, folder_name):
-#         self.target_folder = folder_name
-
-#     def open_folder(self):
-#         pass
-#         # general pathlib settings
-
-
-#         # make a list of 
-
-home = Path.home()
-
-print(home)
-
-folders = [item.name for item in home.iterdir() if item.is_dir()]
-
-print(folders)
+def resolve_folders(target) -> Path | None:
+    pass
