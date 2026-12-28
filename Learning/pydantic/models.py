@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
 from typing import Optional, Literal
 
 class CatagoryStr(BaseModel):
@@ -26,8 +26,30 @@ class Model(BaseModel):
             raise('Available item must have price greater than 0')
         return self
 
+    #computed fields
+    @computed_field(return_type=float) # fig 1.1
+    @property
+    def price_tax(self):
+        return round((5 / self.price) * 100)
 
+    @computed_field
+    @property
+    def total_price(self) -> float | int: # same thing as fig 1.1
+        return self.price + self.price_tax
 
-reso_item = Model(id=1, name="LASSI", price="60", category=CatagoryStr(category="beverage"), is_available="True")
+    @computed_field
+    @property
+    def round_total_price(self) -> int: # same thing as fig 1.1
+        return int(self.price + self.price_tax) # we accidentally rounded it off
 
-print(reso_item)
+    # TODO: Debug this section
+    # @computed_field
+    # @property
+    # def symbol_rs(self) -> str:
+    #     return self.price == "₹" + str(self.price)
+
+reso_item = Model(id=1, name="LASSI", price="60.4", category=CatagoryStr(category="beverage"), is_available="True")
+
+print(reso_item.model_dump()) # Can be used only in Python
+print("")
+print(reso_item.model_dump_json()) # For sending over the internet or use-case outside python
