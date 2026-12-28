@@ -1,10 +1,18 @@
-from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
+from pydantic import BaseModel, Field, field_validator, model_validator, computed_field, ConfigDict
 from typing import Optional, Literal
 
 class CatagoryStr(BaseModel):
     category: Literal["starter", "dessert", "main course", "beverage"]
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        frozen=True,
+        strict=False,
+        validate_assignment=True
+    )
+
+
     # Field : Type
     id : int = Field(..., description="Required; Item's ID")
     name : str = Field (..., min_length=3, max_length=100, description="Required; Item's name")
